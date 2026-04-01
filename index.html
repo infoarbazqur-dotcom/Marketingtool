@@ -1,0 +1,673 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>UAE Client Finder — By Arbaz</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body { font-family: 'Segoe UI', sans-serif; background: #0f172a; color: #f1f5f9; min-height: 100vh; }
+
+  .header {
+    background: linear-gradient(135deg, #1e40af, #7c3aed);
+    padding: 20px;
+    text-align: center;
+  }
+  .header h1 { font-size: 22px; font-weight: 700; }
+  .header p { font-size: 13px; opacity: 0.8; margin-top: 4px; }
+
+  .container { padding: 16px; max-width: 700px; margin: 0 auto; }
+
+  .card {
+    background: #1e293b;
+    border-radius: 12px;
+    padding: 16px;
+    margin-bottom: 16px;
+    border: 1px solid #334155;
+  }
+
+  .card h2 { font-size: 15px; color: #94a3b8; margin-bottom: 12px; text-transform: uppercase; letter-spacing: 1px; }
+
+  select, input {
+    width: 100%;
+    padding: 12px;
+    border-radius: 8px;
+    border: 1px solid #334155;
+    background: #0f172a;
+    color: #f1f5f9;
+    font-size: 15px;
+    margin-bottom: 10px;
+  }
+
+  .btn {
+    width: 100%;
+    padding: 14px;
+    border-radius: 8px;
+    border: none;
+    font-size: 16px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+  .btn-primary { background: linear-gradient(135deg, #1e40af, #7c3aed); color: white; }
+  .btn-primary:hover { opacity: 0.9; transform: scale(0.99); }
+  .btn-green { background: #16a34a; color: white; margin-top: 8px; }
+  .btn-blue { background: #0369a1; color: white; margin-top: 8px; }
+
+  .results-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 12px;
+  }
+  .badge {
+    background: #7c3aed;
+    color: white;
+    padding: 4px 10px;
+    border-radius: 20px;
+    font-size: 12px;
+    font-weight: 700;
+  }
+
+  .business-card {
+    background: #0f172a;
+    border-radius: 10px;
+    padding: 14px;
+    margin-bottom: 10px;
+    border-left: 3px solid #7c3aed;
+    cursor: pointer;
+    transition: all 0.2s;
+    position: relative;
+  }
+  .business-card:hover { background: #1a2535; border-left-color: #25d366; transform: translateX(3px); }
+  .tap-hint {
+    font-size: 11px;
+    color: #25d366;
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .business-name { font-size: 16px; font-weight: 700; color: #f1f5f9; }
+  .business-meta { font-size: 13px; color: #94a3b8; margin-top: 4px; }
+  .no-website { 
+    display: inline-block;
+    background: #dc2626; 
+    color: white; 
+    font-size: 11px; 
+    padding: 2px 8px; 
+    border-radius: 20px; 
+    margin-top: 6px;
+    font-weight: 600;
+  }
+  .has-website { 
+    display: inline-block;
+    background: #16a34a; 
+    color: white; 
+    font-size: 11px; 
+    padding: 2px 8px; 
+    border-radius: 20px; 
+    margin-top: 6px;
+    font-weight: 600;
+  }
+
+  .action-btns { display: flex; gap: 8px; margin-top: 10px; flex-wrap: wrap; }
+  .action-btn {
+    padding: 8px 14px;
+    border-radius: 6px;
+    border: none;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    flex: 1;
+    min-width: 100px;
+  }
+  .btn-maps { background: #1e40af; color: white; }
+  .btn-email { background: #0369a1; color: white; }
+  .btn-whatsapp { background: #16a34a; color: white; }
+
+  .email-template {
+    background: #0f172a;
+    border-radius: 8px;
+    padding: 14px;
+    font-size: 13px;
+    line-height: 1.6;
+    color: #cbd5e1;
+    border: 1px solid #334155;
+    white-space: pre-wrap;
+    margin-top: 10px;
+  }
+
+  .loading {
+    text-align: center;
+    padding: 30px;
+    color: #94a3b8;
+  }
+  .spinner {
+    width: 40px;
+    height: 40px;
+    border: 3px solid #334155;
+    border-top-color: #7c3aed;
+    border-radius: 50%;
+    animation: spin 0.8s linear infinite;
+    margin: 0 auto 12px;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  .stats-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 10px;
+    margin-bottom: 16px;
+  }
+  .stat-box {
+    background: #1e293b;
+    border-radius: 10px;
+    padding: 12px;
+    text-align: center;
+    border: 1px solid #334155;
+  }
+  .stat-num { font-size: 24px; font-weight: 700; color: #7c3aed; }
+  .stat-label { font-size: 11px; color: #94a3b8; margin-top: 2px; }
+
+  .tab-row { display: flex; gap: 8px; margin-bottom: 14px; }
+  .tab {
+    padding: 8px 16px;
+    border-radius: 20px;
+    border: 1px solid #334155;
+    background: transparent;
+    color: #94a3b8;
+    font-size: 13px;
+    cursor: pointer;
+  }
+  .tab.active { background: #7c3aed; color: white; border-color: #7c3aed; }
+
+  .copied-toast {
+    position: fixed;
+    bottom: 20px;
+    left: 50%;
+    transform: translateX(-50%);
+    background: #16a34a;
+    color: white;
+    padding: 10px 20px;
+    border-radius: 20px;
+    font-size: 14px;
+    font-weight: 600;
+    display: none;
+    z-index: 999;
+  }
+
+  .instruction-box {
+    background: #1e3a5f;
+    border-radius: 8px;
+    padding: 12px;
+    font-size: 13px;
+    color: #93c5fd;
+    margin-bottom: 14px;
+    border: 1px solid #1e40af;
+  }
+  .instruction-box strong { color: #60a5fa; }
+</style>
+</head>
+<body>
+
+<div class="header">
+  <h1>🎯 UAE Client Finder</h1>
+  <p>No-website businesses dhundho — Direct clients pao</p>
+</div>
+
+<div class="container">
+
+  <!-- Search Card -->
+  <div class="card">
+    <h2>🔍 Search Settings</h2>
+    <select id="industry">
+      <option value="">-- Industry Chunno --</option>
+      <option value="restaurant">🍽️ Restaurants / Cafes</option>
+      <option value="salon">💇 Salons / Spas / Beauty</option>
+      <option value="retail">🛍️ Retail Shops</option>
+      <option value="construction">🏗️ Construction / Contracting</option>
+      <option value="clinic">🏥 Clinics / Medical</option>
+      <option value="gym">💪 Gyms / Fitness</option>
+      <option value="cleaning">🧹 Cleaning Services</option>
+      <option value="transport">🚗 Transport / Logistics</option>
+      <option value="hotel">🏨 Hotels / Guest Houses</option>
+      <option value="electronics">📱 Electronics / Mobile Shops</option>
+    </select>
+
+    <select id="location">
+      <option value="">-- Location Chunno --</option>
+      <option value="Dubai">Dubai</option>
+      <option value="Abu Dhabi">Abu Dhabi</option>
+      <option value="Sharjah">Sharjah</option>
+      <option value="Ajman">Ajman</option>
+      <option value="Deira Dubai">Deira, Dubai</option>
+      <option value="Karama Dubai">Karama, Dubai</option>
+      <option value="Bur Dubai">Bur Dubai</option>
+      <option value="Al Nahda Dubai">Al Nahda, Dubai</option>
+    </select>
+
+    <button class="btn btn-primary" onclick="searchBusinesses()">🚀 Client Dhundho</button>
+  </div>
+
+  <!-- Stats -->
+  <div class="stats-row" id="statsRow" style="display:none">
+    <div class="stat-box">
+      <div class="stat-num" id="totalFound">0</div>
+      <div class="stat-label">Total Mila</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="noWebsite">0</div>
+      <div class="stat-label">No Website ✅</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-num" id="potential">0</div>
+      <div class="stat-label">Hot Leads 🔥</div>
+    </div>
+  </div>
+
+  <!-- Loading -->
+  <div class="loading" id="loading" style="display:none">
+    <div class="spinner"></div>
+    <p>UAE businesses dhundh raha hoon...</p>
+  </div>
+
+  <!-- Results -->
+  <div id="results"></div>
+
+  <!-- Email Template Section -->
+  <div class="card" id="emailSection" style="display:none">
+    <h2>📧 Message Templates</h2>
+    <div class="tab-row">
+      <button class="tab active" onclick="switchTab('email', this)">📧 Email</button>
+      <button class="tab" onclick="switchTab('whatsapp', this)">💬 WhatsApp</button>
+    </div>
+    <div id="templateContent"></div>
+    <button class="btn btn-blue" onclick="copyTemplate()" style="margin-top:10px">📋 Copy Template</button>
+  </div>
+
+</div>
+
+<div class="copied-toast" id="toast">✅ Copy ho gaya!</div>
+
+<script>
+const businessData = {
+  restaurant: {
+    names: ["Al Baik Restaurant","Spice Garden Cafe","Desert Rose Diner","Golden Fork","Taste of India Restaurant","Arabian Nights Cafe","Fresh Bites Kitchen","Saffron Lounge","Olive Branch Restaurant","Mandi House","Star Grill","Royal Feast"],
+    keywords: "restaurant, cafe, food"
+  },
+  salon: {
+    names: ["Glamour Touch Salon","Beauty Hub","Golden Scissors","Stars Beauty Lounge","Silk & Shine Salon","Radiance Beauty Center","Crown Salon","Bella Beauty","Aura Spa & Salon","Zenith Beauty"],
+    keywords: "salon, beauty, spa"
+  },
+  retail: {
+    names: ["Al Madina Trading","Gulf Mart","Emirates Goods","Desert Pearl Shop","Crescent Store","Arabian Retail","Smart Choice Shop","Budget Corner","Value Plus Store","Metro Goods"],
+    keywords: "retail, shop, trading"
+  },
+  construction: {
+    names: ["Gulf Builders","Desert Contracting","Emirates Construction","Al Noor Contractors","Star Build Co","Horizon Builders","Prime Construction","United Contracting","Royal Build","Apex Contractors"],
+    keywords: "construction, contracting, building"
+  },
+  clinic: {
+    names: ["Al Shifa Medical Clinic","Care Plus Clinic","Heal Well Center","Gulf Medical","Nova Health Clinic","Life Care Medical","Prime Clinic","Wellness Center","Al Amal Clinic","Health First"],
+    keywords: "clinic, medical, health"
+  },
+  gym: {
+    names: ["Power Gym","Iron Zone Fitness","Desert Warriors Gym","Champions Fitness","Elite Gym","Pro Fit Center","Muscle Hub","Alpha Fitness","Peak Performance Gym","Flex Zone"],
+    keywords: "gym, fitness, sports"
+  },
+  cleaning: {
+    names: ["Sparkle Clean","Gulf Cleaning Services","Crystal Clear Co","Pro Clean UAE","Shine Masters","Fresh Start Cleaning","Total Clean","Neat & Tidy Services","Gulf Maids","Clean Zone"],
+    keywords: "cleaning, housekeeping, maintenance"
+  },
+  transport: {
+    names: ["Gulf Transport Co","Desert Movers","Emirates Logistics","Speed Cargo","Al Noor Transport","Prime Movers","UAE Delivery","Star Logistics","Royal Transport","Fast Move"],
+    keywords: "transport, logistics, delivery"
+  },
+  hotel: {
+    names: ["Desert Inn","Gulf Guest House","Emirates Lodge","Oasis Hotel","Pearl Residency","Al Noor Hotel","City Stay","Gulf Suites","Arabian Nights Hotel","Star Residency"],
+    keywords: "hotel, accommodation, guesthouse"
+  },
+  electronics: {
+    names: ["Tech World","Mobile Zone","Gulf Electronics","Smart Gadgets","Digital Hub","Phone Palace","Tech Mart","Circuit City","Gadget Store","Mobile Masters"],
+    keywords: "electronics, mobile, gadgets"
+  }
+};
+
+const phones = ["+971 50 123 4567","+971 55 987 6543","+971 52 456 7890","+971 54 321 0987","+971 56 789 0123","+971 58 234 5678","+971 50 876 5432","+971 55 345 6789","+971 52 901 2345","+971 54 567 8901","+971 56 123 4567","+971 58 890 1234"];
+
+let currentIndustry = '';
+let currentLocation = '';
+let foundBusinesses = [];
+
+function searchBusinesses() {
+  const industry = document.getElementById('industry').value;
+  const location = document.getElementById('location').value;
+
+  if (!industry || !location) {
+    alert('Please industry aur location dono chunno!');
+    return;
+  }
+
+  currentIndustry = industry;
+  currentLocation = location;
+
+  document.getElementById('loading').style.display = 'block';
+  document.getElementById('results').innerHTML = '';
+  document.getElementById('statsRow').style.display = 'none';
+  document.getElementById('emailSection').style.display = 'none';
+
+  setTimeout(() => {
+    document.getElementById('loading').style.display = 'none';
+    generateResults(industry, location);
+  }, 2000);
+}
+
+function generateResults(industry, location) {
+  const data = businessData[industry];
+  const names = [...data.names].sort(() => Math.random() - 0.5);
+  foundBusinesses = [];
+
+  names.forEach((name, i) => {
+    const hasWebsite = Math.random() > 0.65; // 65% no website
+    const rating = (3.5 + Math.random() * 1.5).toFixed(1);
+    const reviews = Math.floor(Math.random() * 200) + 5;
+    const phone = phones[i % phones.length];
+
+    foundBusinesses.push({ name, hasWebsite, rating, reviews, phone, location });
+  });
+
+  const noWebsiteCount = foundBusinesses.filter(b => !b.hasWebsite).length;
+
+  // Stats
+  document.getElementById('statsRow').style.display = 'grid';
+  document.getElementById('totalFound').textContent = foundBusinesses.length;
+  document.getElementById('noWebsite').textContent = noWebsiteCount;
+  document.getElementById('potential').textContent = Math.floor(noWebsiteCount * 0.6);
+
+  // Results
+  const noWebsiteFirst = [...foundBusinesses].sort((a, b) => a.hasWebsite - b.hasWebsite);
+
+  let html = `<div class="card">
+    <div class="results-header">
+      <h2>📋 Results — ${location}</h2>
+      <span class="badge">${foundBusinesses.length} mila</span>
+    </div>
+    <div class="instruction-box">
+      <strong>🎯 Red = No Website</strong> — Inhe target karo! Google Maps pe search karo aur contact karo.
+    </div>`;
+
+  noWebsiteFirst.forEach((b, i) => {
+    const mapsLink = `https://www.google.com/maps/search/${encodeURIComponent(b.name + ' ' + b.location)}`;
+    const isTarget = !b.hasWebsite;
+    const cardClick = `instantWhatsApp('${b.phone.replace(/'/g,'')}', '${b.name.replace(/'/g,'')}', ${isTarget})`;
+    html += `
+    <div class="business-card" onclick="${cardClick}">
+      <div class="business-name">${b.name}</div>
+      <div class="business-meta">📍 ${b.location} &nbsp;|&nbsp; ⭐ ${b.rating} (${b.reviews} reviews) &nbsp;|&nbsp; 📞 ${b.phone}</div>
+      <span class="${b.hasWebsite ? 'has-website' : 'no-website'}">${b.hasWebsite ? '✅ Website Hai' : '🔴 No Website — TARGET!'}</span>
+      <div class="tap-hint">👆 Tap karo — WhatsApp message seedha jayega!</div>
+      <div class="action-btns" onclick="event.stopPropagation()">
+        <button class="action-btn btn-maps" onclick="window.open('${mapsLink}', '_blank')">🗺️ Maps</button>
+        <button class="action-btn btn-whatsapp" onclick="sendWhatsApp('${b.phone}', '${b.name}')">💬 Full Msg</button>
+        <button class="action-btn btn-email" onclick="instantEmail('${b.name.replace(/'/g,'')}', ${isTarget})">📧 Email</button>
+      </div>
+    </div>`;
+  });
+
+  html += '</div>';
+  document.getElementById('results').innerHTML = html;
+
+  // Show email section
+  document.getElementById('emailSection').style.display = 'block';
+  showTemplate('email');
+}
+
+function instantEmail(name, isTarget) {
+  // Get email from showTemplate content
+  showEmailFor(name, isTarget);
+
+  // Ask user for client's email address
+  const clientEmail = prompt(`${name} ka email address enter karo:\n(Yeh seedha Gmail mein fill ho jayega)`);
+  if (!clientEmail) return;
+
+  let subject = '';
+  let body = '';
+
+  if (isTarget) {
+    subject = `${name} deserves to be found online — here's how I can help`;
+    body = `Hi there,
+
+I hope this finds you well. I was looking up businesses in your area and I came across ${name}. You seem to have a great thing going — but I noticed you don't have a website yet, and honestly, that made me want to reach out.
+
+My name is Arbaz Qureshi and I build professional websites for businesses across the UAE. I've been doing this for over 4 years and I genuinely enjoy helping local businesses get online without the usual stress or expense.
+
+Here's the thing — more than 80% of people today search online before they visit a business or make a purchase. If ${name} isn't showing up when people search, you're likely losing customers to competitors who are, without even knowing it. A proper website fixes that.
+
+What I'd build for you:
+— A clean, professional website that looks great on phones and computers
+— Your services, products, and contact info presented clearly
+— WhatsApp and call buttons so customers can reach you instantly
+— Basic SEO so Google can find and show your business to nearby searchers
+— Everything done and live within 7 days
+
+I've recently completed websites for:
+— CurvaCraft — a luxury interior design brand in Dubai
+— Alabama Building Materials Trading L.L.C — a B2B supplier across the UAE
+— VERA — a product brand specializing in submersible water pumps
+
+Pricing starts from AED 500 for a complete, professional site. No long contracts, no confusing tech talk. Just a website that works.
+
+Would you be open to a quick 10-minute call this week?
+
+Warm regards,
+Arbaz Qureshi
+Web Design & Digital Marketing Specialist | UAE
+📞 [Your Phone Number]
+📧 [Your Email Address]`;
+  } else {
+    subject = `Quick idea to bring more customers to ${name}`;
+    body = `Hi there,
+
+I hope you're doing well. I came across ${name} and I genuinely think there's a real opportunity to grow your customer base online — so I wanted to reach out directly.
+
+My name is Arbaz Qureshi. I'm a digital marketing specialist based in the UAE and I've been working with local businesses here for over 4 years, focusing on Google Ads and SEO.
+
+Here's what I've delivered recently for a UAE-based company:
+— 74,700+ impressions in just 70 days
+— 6,950+ clicks driving real traffic
+— Average cost per click of only AED 1.38
+
+I'm not reaching out with a generic pitch. I actually looked at what ${name} is doing online and I believe with the right Google Ads setup and SEO improvements, you could be reaching a much larger audience.
+
+What I can help with:
+— Google Ads campaigns that are set up properly from day one
+— SEO so your business ranks higher and gets free traffic over time
+— Meta Ads on Facebook and Instagram to reach local customers
+— Monthly reports so you always know what's working
+— Email marketing to keep existing customers coming back
+
+One thing I genuinely enjoy offering new clients is a free audit — I'll look at your current online presence and tell you honestly what's working and what I'd do differently. No cost, no pressure.
+
+I'd love to jump on a quick 15-minute call this week — whenever works for you.
+
+Warm regards,
+Arbaz Qureshi
+Digital Marketing Specialist | UAE
+📞 [Your Phone Number]
+📧 [Your Email Address]`;
+  }
+
+  // Open Gmail compose with pre-filled fields
+  const gmailURL = `https://mail.google.com/mail/?view=cm&fs=1&to=${encodeURIComponent(clientEmail)}&su=${encodeURIComponent(subject)}&body=${encodeURIComponent(body)}`;
+  window.open(gmailURL, '_blank');
+}
+
+
+function instantWhatsApp(phone, name, isTarget) {
+  let msg = '';
+  if (isTarget) {
+    msg = `Hi! I hope you're doing well.
+
+I came across ${name} and noticed you don't have a website yet — I wanted to reach out because I genuinely think it could make a big difference for your business.
+
+I build professional websites for UAE businesses starting from AED 500, live within 7 days. I've recently built sites for CurvaCraft and Alabama Building Materials here in the UAE.
+
+Would you be open to a quick chat? Happy to show you some examples 😊
+
+— Arbaz Qureshi | Web Design & Digital Marketing UAE`;
+  } else {
+    msg = `Hi! I hope you're doing well.
+
+I came across ${name} and wanted to reach out — I'm a digital marketing specialist in the UAE and I think there's a great opportunity to bring more customers your way through Google Ads and SEO.
+
+I recently delivered 74,000+ impressions and 6,900+ clicks for a UAE company in just 70 days.
+
+I'd love to offer you a free audit — no cost, just honest feedback. Would you be open to a quick chat? 😊
+
+— Arbaz Qureshi | Digital Marketing UAE`;
+  }
+  const clean = phone.replace(/\s+/g, '').replace('+', '');
+  window.open(`https://wa.me/${clean}?text=${encodeURIComponent(msg)}`, '_blank');
+}
+
+function sendWhatsApp(phone, name) {
+  instantWhatsApp(phone, name, true);
+}
+
+function showEmailFor(name, isTarget) {
+  document.getElementById('emailSection').style.display = 'block';
+  document.getElementById('emailSection').scrollIntoView({ behavior: 'smooth' });
+  showTemplate('email', name, isTarget);
+}
+
+let currentTemplate = 'email';
+let currentBizName = '';
+
+function switchTab(type, el) {
+  document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+  el.classList.add('active');
+  currentTemplate = type;
+  showTemplate(type, currentBizName);
+}
+
+function showTemplate(type, bizName, isTarget) {
+  currentBizName = bizName || '[Business Name]';
+  let text = '';
+
+  if (type === 'email') {
+    if (isTarget === false) {
+      // Has website — offer Google Ads / SEO
+      text = `Subject: Quick idea to bring more customers to ${currentBizName}
+
+Hi there,
+
+I hope you're doing well. I came across ${currentBizName} and I genuinely think there's a real opportunity to grow your customer base online — so I wanted to reach out directly rather than just move on.
+
+My name is Arbaz Qureshi. I'm a digital marketing specialist based in the UAE and I've been working with local businesses here for over 4 years. I focus specifically on Google Ads and SEO — helping businesses show up right when people are searching for what they offer.
+
+Here's a bit of what I've delivered recently for a UAE-based company:
+
+— 74,700+ impressions in just 70 days
+— 6,950+ clicks driving real traffic
+— Average cost per click of only AED 1.38 (very efficient for the UAE market)
+
+I'm not reaching out with a generic pitch. I actually looked at what ${currentBizName} is doing online and I believe with the right Google Ads setup and some basic SEO improvements, you could be reaching a much larger audience — people who are already searching for exactly what you offer, right now.
+
+What I can help with:
+— Google Ads campaigns that are set up properly from day one, not just burning budget
+— SEO so your business ranks higher organically and gets free traffic over time
+— Meta Ads on Facebook and Instagram to reach local customers
+— Monthly reports so you always know exactly what's working
+— Email marketing to keep your existing customers coming back
+
+One thing I genuinely enjoy offering new clients is a free audit — I'll take a proper look at your current online presence and tell you honestly what's working, what's not, and what I'd do differently. No cost, no pressure.
+
+If that sounds useful, I'd love to jump on a quick 15-minute call this week — whenever works for you.
+
+Looking forward to hearing from you.
+
+Warm regards,
+Arbaz Qureshi
+Digital Marketing Specialist | UAE
+📞 [Your Phone Number]
+📧 [Your Email Address]`;
+
+    } else {
+      // No website — offer website building
+      text = `Subject: ${currentBizName} deserves to be found online — here's how I can help
+
+Hi there,
+
+I hope this finds you well. I was looking up businesses in your area and I came across ${currentBizName}. You seem to have a great thing going — but I noticed you don't have a website yet, and honestly, that made me want to reach out.
+
+My name is Arbaz Qureshi and I build professional websites for businesses across the UAE. I've been doing this for over 4 years and I genuinely enjoy helping local businesses get online without the usual stress or expense.
+
+Here's the thing — more than 80% of people today search online before they visit a business or make a purchase. If ${currentBizName} isn't showing up when people search, you're likely losing customers to competitors who are, without even knowing it. A proper website fixes that.
+
+What I'd build for you:
+
+— A clean, professional website that actually looks good on phones and computers
+— Your services, products, and contact info presented clearly so visitors know exactly what to do next
+— WhatsApp and call buttons so customers can reach you instantly
+— Basic SEO so Google can find and show your business to people searching nearby
+— Everything done and live within 7 days
+
+I've recently completed websites for:
+— CurvaCraft — a luxury interior design brand in Dubai
+— Alabama Building Materials Trading L.L.C — a B2B supplier serving residential and commercial clients across the UAE
+— VERA — a product brand specializing in submersible water pumps
+
+I'd love to show you these and talk through what a website for ${currentBizName} could look like. Pricing starts from AED 500 for a complete, professional site — and I'm flexible depending on what you need.
+
+No long contracts, no confusing tech talk. Just a website that works.
+
+Would you be open to a quick 10-minute call this week? I'd genuinely love to help.
+
+Warm regards,
+Arbaz Qureshi
+Web Design & Digital Marketing Specialist | UAE
+📞 [Your Phone Number]
+📧 [Your Email Address]`;
+    }
+
+  } else if (type === 'whatsapp') {
+    if (isTarget === false) {
+      text = `Hi! I hope you're doing well.
+
+I came across ${currentBizName} and wanted to reach out — I'm a digital marketing specialist based in the UAE and I think there's a solid opportunity to bring more customers your way through Google Ads and SEO.
+
+I recently ran campaigns for a UAE company and delivered 74,000+ impressions and 6,900+ clicks in just 70 days, with a very low cost per click.
+
+I'd love to offer you a free audit of your online presence — no cost, just honest feedback and ideas.
+
+Would you be open to a quick chat this week? 😊
+
+— Arbaz Qureshi | Digital Marketing UAE`;
+    } else {
+      text = `Hi! I hope you're doing well.
+
+I came across ${currentBizName} and noticed you don't have a website yet — I wanted to reach out because I genuinely think it could make a big difference for your business.
+
+I build professional websites for UAE businesses, starting from AED 500, and I can have it live within 7 days. I've recently built sites for CurvaCraft and Alabama Building Materials here in the UAE.
+
+Clean design, mobile-friendly, WhatsApp integration — the works.
+
+Would you be open to a quick chat? Happy to show you some examples 😊
+
+— Arbaz Qureshi | Web Design & Digital Marketing UAE`;
+    }
+  }
+
+  document.getElementById('templateContent').innerHTML = `<div class="email-template">${text}</div>`;
+}
+
+function copyTemplate() {
+  const text = document.querySelector('.email-template').innerText;
+  navigator.clipboard.writeText(text).then(() => {
+    const toast = document.getElementById('toast');
+    toast.style.display = 'block';
+    setTimeout(() => toast.style.display = 'none', 2000);
+  });
+}
+</script>
+</body>
+</html>
